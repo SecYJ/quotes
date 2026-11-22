@@ -197,9 +197,6 @@ importers:
       astro:
         specifier: 7.4.11
         version: 7.4.11(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
-      lxgw-wenkai-screen-webfont:
-        specifier: 1.7.0
-        version: 1.7.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -1766,9 +1763,6 @@ packages:
   lru-cache@11.5.3:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
-
-  lxgw-wenkai-screen-webfont@1.7.0:
-    resolution: {integrity: sha512-xvfF4V26Mb335xKg3uxljz+V2nq4F5ek0ku9pmyKgT0Dzo/d2rHi7WpnqgvM9mlXAcAKOrxrcDmUZiIs/ZQ9bQ==}
 
   magic-string@1.4.5:
     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
@@ -3675,8 +3669,6 @@ snapshots:
       lightningcss-win32-x64-msvc: 1.33.0
 
   lru-cache@11.5.3: {}
-
-  lxgw-wenkai-screen-webfont@1.7.0: {}
 
   magic-string@1.4.5:
     dependencies:

@@ -26,7 +26,11 @@ export async function loadQuotes() {
 
     return sources
         .flatMap(({ id, data: { quotes, ...source } }) =>
-            quotes.map((quote) => ({ ...quote, source: { id, ...source } })),
+            quotes.map((quote, i) => ({
+                ...quote,
+                id: `${id}-${i + 1}`,
+                source: { id, ...source },
+            })),
         )
         .toSorted((a, b) => b.added.getTime() - a.added.getTime())
 }

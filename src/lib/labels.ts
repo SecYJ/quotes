@@ -17,3 +17,19 @@ export function monthDay(date: Date) {
 export function isoDate(date: Date) {
     return date.toISOString().slice(0, 10)
 }
+
+const KIND: Record<Quote['source']['type'], string> = {
+    drama: 'DRAMA',
+    book: 'BOOK',
+    real_life: 'LIFE',
+    other: 'OTHER',
+}
+
+export function kindLabel(source: Quote['source']) {
+    return KIND[source.type]
+}
+
+// 出处名称的第一个字，放在名句旁边的圆里
+export function initial(source: Quote['source']) {
+    return [...source.title][0] ?? ''
+}

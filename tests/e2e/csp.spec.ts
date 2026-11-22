@@ -22,9 +22,7 @@ test('H-01 在正式的 CSP 底下页面照常运作', async ({ page }) => {
     await expect(shown(page)).toHaveText(ALL)
     await page.fill('#q', '毁灭')
     await expect(shown(page)).toHaveText([Q.D])
-    const fontLoaded = await page.evaluate(async () => {
-        await document.fonts.ready
-        return [...document.fonts].some((f) => f.family.includes('LXGW') && f.status === 'loaded')
-    })
-    expect(fontLoaded, '自托管字体在 CSP 底下载入').toBe(true)
+    // 样式整份内嵌在 HTML：hash 对不上的话 <meta> 的 CSP 会挡掉，底色就不是这个颜色
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(7, 7, 10)')
+    await expect(page.locator('meta[http-equiv="content-security-policy"]')).toHaveCount(1)
 })

@@ -42,6 +42,17 @@ node .claude/skills/verify/scripts/shots.mjs [http://localhost:4321/]
 
 要重现一次性的 UI 问题时，在 scratchpad 另写一次性的 Playwright 脚本（`import { chromium } from 'playwright'`，要放在 repo 里面执行才找得到套件，例如 `tmp/`），不要把一次性的脚本放进 skill。
 
+## 3. 效能（慢网路 + 慢 CPU）
+
+```sh
+pnpm build
+node .claude/skills/verify/scripts/perf.mjs dist 5
+```
+
+脚本自己起一个像 Cloudflare Pages 的静态伺服器（brotli、HTML 每次重新验证），用 CDP 套上 DevTools 的「3G」（RTT 2000ms）与「Slow 4G」（RTT 562.5ms）网路预设与 20 倍 CPU 降速，冷快取量 5 次，印出 TTFB、FCP、LCP 与传输量的中位数。`CPU=4` 可换成 Lighthouse 手机的降速倍数。
+
+看数字时记得：FCP 不可能低于 TTFB（第一个来回），3G 的底线就是 2000ms；一行字的空白页在 20 倍降速下也要再多约 175ms。改了 CSS 或版面要跟改之前比，差距在几十 ms 以内多半是杂讯，多跑几次。
+
 ## Evidence
 
 截图在 `tmp/verify/<时间>/`（`tmp/` 已 gitignore）。回报时写出：
@@ -49,6 +60,7 @@ node .claude/skills/verify/scripts/shots.mjs [http://localhost:4321/]
 - `pnpm test:e2e` 的结果（几个通过、哪些失败与原因）。
 - 截图目录的完整路径，以及 `ALL PASS` 或失败的项目与原因。
 - 至少看过 `mobile.png`、`desktop.png` 与和这次改动有关的那张，说出看到了什么。
+- 改到 CSS、版面或 HTML 大小时：`perf.mjs` 的数字，跟改之前比。
 
 ## Cleanup
 

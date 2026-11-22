@@ -11,9 +11,9 @@
 ## 技术栈
 - **Astro**（静态输出），单一项目，不再是 monorepo。
 - **资料**：Astro content collections，`src/content/sources/` 里一个出处一个 YAML 档，schema（zod）写在 `src/content.config.ts`。
-- **前端互动**：只有筛选、搜索与复制，用原生 TypeScript script（`src/scripts/issue.ts`、`src/scripts/copy.ts`），不用 UI 框架。
+- **前端互动**：只有筛选、搜索、复制与 scroll spy，用原生 TypeScript script（`src/scripts/issue.ts`、`src/scripts/copy.ts`、`src/scripts/spy.ts`），不用 UI 框架。
 - **样式**：纯 CSS（`src/styles/global.css`），视觉见 [design.md](./design.md)。
-- **字体**：霞鹜文楷屏幕阅读版（`lxgw-wenkai-screen-webfont`）自托管，不向外部网站要字体。
+- **字体**：只用系统字体（黑体与等宽），不下载任何网页字体，也不向外部网站要字体（2026-11-23 改版，为了慢网路上的第一屏）。
 - 所有套件使用当前最新稳定版本。写设定之前先查最新文档，不凭记忆。
 
 ## 部署方式
@@ -43,7 +43,7 @@ build 时会检查，不符合就 build 失败：
 - 同一种出处类型下，两个档案的 title 不能相同（区分英文大小写）。
 
 ## 功能
-1. 阅览页列出所有名句，最新的在最前面：第一句是头条，接着三句在侧栏，其余在下方分栏。
+1. 阅览页列出所有名句，最新的在最前面：第一句是头条，几乎占满第一屏；其余一句一段往下排（2026-11-23 改版前是「三句侧栏 + 下方分栏」，HTML 里仍分成头条、接着三句、其余三段）。右边有 scroll spy 标出读到第几句，悬停显示那句的内容。
 2. 按标签筛选：标签列在索引里。
 3. 按出处筛选：点名句上的出处（例如看某部剧的所有句子），可以和标签筛选一起用。出处会一直增加，所以不在索引里列出。
 4. 关键字搜索：搜句子内容、说话的人和出处名称，命中的字会标出来。
@@ -62,5 +62,5 @@ build 时会检查，不符合就 build 失败：
 
 ### 阶段（2026-11 改版）
 1. **清理与安装**：删除旧项目、安装 Impeccable、建立 Astro 项目与 content collection、把测试资料转成 YAML，build 能通过资料检查。✅
-2. **阅览页与重新设计**：用 Impeccable 定出视觉方向并做出阅览页（列表、标签与出处筛选、搜索），支援手机、平板、桌机；改写 docs。第一版是晚报副刊，2026-11-14 改成夜里的摘抄本，见 docs/design.md。✅
+2. **阅览页与重新设计**：用 Impeccable 定出视觉方向并做出阅览页（列表、标签与出处筛选、搜索），支援手机、平板、桌机；改写 docs。第一版是晚报副刊，2026-11-14 改成夜里的摘抄本，2026-11-23 改成 45° 网格（设计稿「名句 app 阅读页 prototype」的 v4），见 docs/design.md。✅
 3. **部署**：列出建立 GitHub repo、接上 Cloudflare Pages、绑定网域的步骤，由我自己操作。

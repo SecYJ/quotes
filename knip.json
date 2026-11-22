@@ -1,4 +1,4 @@
 {
     "$schema": "https://unpkg.com/knip@6/schema.json",
-    "entry": [".claude/skills/verify/scripts/shots.mjs"]
+    "entry": [".claude/skills/verify/scripts/shots.mjs", ".claude/skills/verify/scripts/perf.mjs"]
 }

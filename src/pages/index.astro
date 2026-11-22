@@ -1,6 +1,6 @@
 ---
-import 'lxgw-wenkai-screen-webfont/lxgwwenkaigbscreen.css'
 import '@/styles/global.css'
+import Logo from '@/assets/logo.svg'
 import QuoteItem from '@/components/QuoteItem.astro'
 import { loadQuotes } from '@/lib/quotes'
 import { formatDate } from '@/lib/labels'
@@ -14,6 +14,7 @@ const tagList = [...tags].toSorted((a, b) => b[1] - a[1])
 const updated = quotes[0]?.added
 
 const SIDE = 3
+const CELLS = 24
 ---
 
 <html lang="zh-CN">
@@ -21,81 +22,116 @@ const SIDE = 3
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="dark" />
-        <meta name="theme-color" content="#14161a" />
+        <meta name="theme-color" content="#07070a" />
         <meta name="description" content="一个人收集的名句：剧、书、现实生活里听到的句子，每句都记着出处。" />
-        <title>拾句 · 夜里的摘抄本</title>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <title>拾句</title>
     </head>
     <body>
-        <div class="paper">
-            <aside class="rail">
-                <header class="mast">
-                    <h1 class="mast-title">拾句</h1>
-                    <p class="mast-sub">夜里的摘抄本</p>
-                    <p class="dateline">
-                        {quotes.length} 句 · {sourceCount} 个出处<br />
-                        {updated && <>最后写下 {formatDate(updated)}</>}
-                    </p>
-                </header>
+        <div class="floor" aria-hidden="true">
+            <div class="plane">{Array.from({ length: CELLS }, () => <i />)}</div>
+        </div>
+        <div class="progress" aria-hidden="true"></div>
 
-                <nav class="index" aria-label="筛选名句">
-                    <form class="search" role="search" action="" method="get">
-                        <label for="q" class="visually-hidden">搜索句子、说话人或出处</label>
-                        <input id="q" name="q" type="search" placeholder="搜索句子、说话人或出处" autocomplete="off" />
-                    </form>
+        <div class="site">
+            <header class="mast">
+                <a class="brand" href="/">
+                    <Logo class="logo" aria-hidden="true" />
+                    <span class="brand-text">
+                        <span class="mast-title">拾句</span>
+                        <span class="mast-sub">QUOTES</span>
+                    </span>
+                </a>
+                <form class="search" role="search" action="" method="get">
+                    <label for="q" class="visually-hidden">搜索句子、说话人或出处</label>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-3.5-3.5"></path>
+                    </svg>
+                    <input id="q" name="q" type="search" placeholder="找一句话" autocomplete="off" />
+                    <span class="search-count" aria-hidden="true">{quotes.length} 句</span>
+                </form>
+            </header>
 
-                    <details class="index-panel" open>
-                        <summary>标签</summary>
-                        <div class="index-row">
-                            <h2 class="index-label">标签</h2>
-                            <ul class="index-list tag-list">
-                                <li><a href="?" data-filter-tag="" aria-current="true">全部</a></li>
-                                {
-                                    tagList.map(([tag, count]) => (
-                                        <li>
-                                            <a href={`?tag=${encodeURIComponent(tag)}`} data-filter-tag={tag}>
-                                                {tag}
-                                                <span class="count">{count}</span>
-                                            </a>
-                                        </li>
-                                    ))
-                                }
-                            </ul>
-                        </div>
-                    </details>
-                </nav>
-            </aside>
+            <p class="dateline">
+                <span class="dateline-mark">{updated && <>最后写下 {formatDate(updated)}</>}</span>
+                <span class="dateline-rule" aria-hidden="true"></span>
+                <span>{quotes.length} 句 · {sourceCount} 个出处</span>
+            </p>
 
-            <div class="page">
-                <p class="status" aria-live="polite" hidden>
-                    <span class="status-text"></span>
-                    <a href="?" class="clear">清除筛选</a>
-                </p>
+            <p class="status" aria-live="polite" hidden>
+                <span class="status-text"></span>
+                <a href="?" class="clear">清除筛选</a>
+            </p>
 
-                <main class="issue">
-                    <section class="lead" aria-label="最新">
-                        {quotes.slice(0, 1).map((q) => <QuoteItem quote={q} />)}
-                    </section>
+            <main class="issue">
+                <section class="lead" aria-label="最新">
+                    {quotes.slice(0, 1).map((q) => <QuoteItem quote={q} />)}
+                </section>
+                <a class="cue" href="#feed" hidden={quotes.length < 2}>
+                    <span>往下滑 · 还有 <span class="cue-count">{Math.max(quotes.length - 1, 0)}</span> 句</span>
+                    <span class="cue-line" aria-hidden="true"></span>
+                </a>
+                <div class="feed" id="feed">
                     <section class="side" aria-label="接着">
                         {quotes.slice(1, 1 + SIDE).map((q) => <QuoteItem quote={q} />)}
                     </section>
                     <section class="rest" aria-label="更早">
                         {quotes.slice(1 + SIDE).map((q) => <QuoteItem quote={q} />)}
                     </section>
-                    <p class="empty" hidden>
-                        这本子里没有符合的句子。<a href="?" class="clear">清除筛选</a>
-                    </p>
-                </main>
+                </div>
+                <p class="empty" hidden>
+                    这里没有符合的句子。<a href="?" class="clear">清除筛选</a>
+                </p>
+            </main>
 
-                <footer class="colophon">拾句 · 夜里写下的句子</footer>
-            </div>
+            <footer class="colophon">拾句 · 听到的句子，都记着出处</footer>
         </div>
+
+        <nav class="spy" aria-label="名句进度" hidden={quotes.length < 2}>
+            <span class="spy-no" aria-hidden="true">--</span>
+            <ol class="spy-list">
+                {
+                    quotes.map((q) => (
+                        <li>
+                            <a href={`#q-${q.id}`} data-spy={`q-${q.id}`} aria-label={`跳到：${q.content}`}>
+                                <span class="spy-bar" />
+                            </a>
+                        </li>
+                    ))
+                }
+            </ol>
+            <div class="spy-tip" aria-hidden="true">
+                <span class="spy-tip-meta"><span class="spy-tip-no"></span> · <span class="spy-tip-kind"></span></span>
+                <span class="spy-tip-text"></span>
+                <span class="spy-tip-source"></span>
+            </div>
+        </nav>
+
+        <nav class="index" aria-label="按标签筛选">
+            <h2 class="visually-hidden">标签</h2>
+            <ul class="index-list">
+                <li><a href="?" data-filter-tag="" aria-current="true">全部</a></li>
+                {
+                    tagList.map(([tag, count]) => (
+                        <li>
+                            <a href={`?tag=${encodeURIComponent(tag)}`} data-filter-tag={tag}>
+                                {tag}
+                                <span class="count">{count}</span>
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </nav>
 
         <p class="visually-hidden" aria-live="polite" data-copy-status></p>
 
         <script>
             import { startCopy } from '@/scripts/copy'
             import { startIssue } from '@/scripts/issue'
-            startIssue()
+            import { startSpy } from '@/scripts/spy'
+            startIssue(startSpy())
             startCopy()
         </script>
     </body>

@@ -63,3 +63,8 @@ test('D-08 搜索字前后的空白不算', async ({ page }) => {
     await expect(shown(page)).toHaveText([Q.D])
     expect(params(page).get('q')).toBe('毁灭')
 })
+
+test('D-09 打字时空白不会被吃掉', async ({ page }) => {
+    await page.locator('#q').pressSequentially('值得 考虑')
+    await expect(page.locator('#q')).toHaveValue('值得 考虑')
+})

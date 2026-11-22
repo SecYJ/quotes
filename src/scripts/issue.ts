@@ -1,4 +1,6 @@
 // 阅览页的筛选：所有名句已经在 HTML 里，这里只负责显示/隐藏、排版位置与网址同步
+import { splitPunct } from '@/lib/punct'
+
 const SIDE = 3
 
 type Filters = { source: string; tag: string; q: string }
@@ -28,37 +30,54 @@ function matches(el: HTMLElement, f: Filters) {
     return true
 }
 
-function highlight(el: HTMLElement, q: string) {
-    for (const node of el.querySelectorAll<HTMLElement>('[data-highlight]')) {
-        const text = (node.dataset.text ??= node.textContent ?? '')
-        node.replaceChildren()
-        if (!q) {
-            node.textContent = text
-            continue
+// 名句内容里的标点是青色，所以重画时也把标点包起来
+function appendText(parent: Node, text: string, punct: boolean) {
+    if (!punct) return parent.appendChild(document.createTextNode(text))
+    for (const run of splitPunct(text)) {
+        if (!run.punct) parent.appendChild(document.createTextNode(run.text))
+        else {
+            const span = document.createElement('span')
+            span.className = 'punct'
+            span.textContent = run.text
+            parent.appendChild(span)
         }
-        const lower = text.toLowerCase()
-        const needle = q.toLowerCase()
-        let at = 0
-        for (let i = lower.indexOf(needle); i !== -1; i = lower.indexOf(needle, at)) {
-            node.append(text.slice(at, i))
-            const mark = document.createElement('mark')
-            mark.textContent = text.slice(i, i + needle.length)
-            node.append(mark)
-            at = i + needle.length
-        }
-        node.append(text.slice(at))
     }
 }
 
-export function startIssue() {
+function highlight(el: HTMLElement, q: string) {
+    for (const node of el.querySelectorAll<HTMLElement>('[data-highlight]')) {
+        const text = (node.dataset.text ??= node.textContent ?? '')
+        // build 时已经排好没有搜索的样子，第一次不必重画
+        if ((node.dataset.shown ?? '') === q) continue
+        node.dataset.shown = q
+        const punct = node.dataset.punct !== undefined
+        node.replaceChildren()
+        const lower = text.toLowerCase()
+        const needle = q.toLowerCase()
+        let at = 0
+        if (needle)
+            for (let i = lower.indexOf(needle); i !== -1; i = lower.indexOf(needle, at)) {
+                appendText(node, text.slice(at, i), punct)
+                const mark = document.createElement('mark')
+                appendText(mark, text.slice(i, i + needle.length), punct)
+                node.append(mark)
+                at = i + needle.length
+            }
+        appendText(node, text.slice(at), punct)
+    }
+}
+
+export function startIssue(onRender: (visible: HTMLElement[]) => void) {
     const lead = document.querySelector<HTMLElement>('.lead')!
+    const feed = document.querySelector<HTMLElement>('.feed')!
     const side = document.querySelector<HTMLElement>('.side')!
     const rest = document.querySelector<HTMLElement>('.rest')!
     const empty = document.querySelector<HTMLElement>('.empty')!
     const status = document.querySelector<HTMLElement>('.status')!
     const statusText = status.querySelector<HTMLElement>('.status-text')!
     const input = document.querySelector<HTMLInputElement>('#q')!
-    const panel = document.querySelector<HTMLDetailsElement>('.index-panel')!
+    const cue = document.querySelector<HTMLElement>('.cue')!
+    const cueCount = cue.querySelector<HTMLElement>('.cue-count')!
     const items = [...document.querySelectorAll<HTMLElement>('.quote')]
     // 面板只有标签，出处名称从名句卡片上读
     const sourceNames = new Map(
@@ -70,18 +89,11 @@ export function startIssue() {
 
     let filters = readFilters()
 
-    // 宽屏永远展开；手机预设收起，让最新那句先被看到，有标签筛选时才展开
-    const wide = matchMedia('(min-width: 48rem)')
-    function syncPanel() {
-        panel.open = wide.matches || Boolean(filters.tag)
-    }
-    wide.addEventListener('change', syncPanel)
-    syncPanel()
-
     let currentLead: HTMLElement | undefined
 
-    function render(animate: boolean) {
-        input.value = filters.q
+    function render(animate: boolean, typing = false) {
+        // 打字触发的不回写，否则打出的空白会马上被 trim 掉
+        if (!typing) input.value = filters.q
         const visible = items.filter((el) => matches(el, filters))
         for (const el of items) {
             el.hidden = !visible.includes(el)
@@ -92,6 +104,7 @@ export function startIssue() {
         for (const el of items) if (el.hidden) rest.append(el)
 
         if (animate && visible[0] && visible[0] !== currentLead) {
+            currentLead?.classList.remove('arrive')
             visible[0].classList.remove('arrive')
             void visible[0].offsetWidth
             visible[0].classList.add('arrive')
@@ -99,12 +112,17 @@ export function startIssue() {
         currentLead = visible[0]
 
         empty.hidden = visible.length > 0
+        lead.hidden = visible.length === 0
+        feed.hidden = visible.length < 2
         rest.hidden = visible.length <= 1 + SIDE
-        for (const a of document.querySelectorAll<HTMLAnchorElement>('.index [data-filter-tag]'))
-            a.toggleAttribute(
-                'aria-current',
-                a.dataset.filterTag!.toLowerCase() === filters.tag.toLowerCase(),
-            )
+        cue.hidden = visible.length < 2
+        cueCount.textContent = String(Math.max(visible.length - 1, 0))
+        for (const a of document.querySelectorAll<HTMLAnchorElement>('.index [data-filter-tag]')) {
+            const current = a.dataset.filterTag!.toLowerCase() === filters.tag.toLowerCase()
+            a.toggleAttribute('aria-current', current)
+            // 标签栏可以横向捲动，选中的标签要捲进看得到的地方
+            if (current) a.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        }
 
         const parts = [
             filters.source && `出处：${sourceNames.get(filters.source) ?? filters.source}`,
@@ -113,6 +131,7 @@ export function startIssue() {
         ].filter(Boolean)
         status.hidden = parts.length === 0
         statusText.textContent = `${parts.join(' · ')} · ${visible.length} 句`
+        onRender(visible)
     }
 
     document.addEventListener('click', (e) => {
@@ -131,14 +150,14 @@ export function startIssue() {
         }
         writeFilters(filters, true)
         render(true)
-        if (!a.closest('.index'))
-            document.querySelector('.index')?.scrollIntoView({ block: 'start' })
+        // 换了筛选就回到顶端，从新的头条开始读
+        scrollTo({ top: 0 })
     })
 
     input.addEventListener('input', () => {
         filters = { ...filters, q: input.value.trim() }
         writeFilters(filters, false)
-        render(true)
+        render(true, true)
     })
     input.form!.addEventListener('submit', (e) => e.preventDefault())
 

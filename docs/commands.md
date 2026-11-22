@@ -14,6 +14,7 @@
 | `pnpm knip` | 找没用到的档案、export 与套件 |
 | `pnpm test:e2e` | Playwright E2E 测试：用测试资料 build 到 `dist-e2e/` 并启动（port 4391），跑 `tests/e2e/`；报告在 `tmp/e2e/report/` |
 | `node .claude/skills/verify/scripts/shots.mjs` | 用真实资料截图各种画面大小与筛选状态（需要先 `pnpm build && pnpm preview`），见 docs/verification.md |
+| `node .claude/skills/verify/scripts/perf.mjs [dist] [次数]` | 模拟 3G / Slow 4G 网路与 20 倍 CPU 降速，冷快取量 FCP、LCP（需要先 `pnpm build`；`CPU=4` 可换降速倍数） |
 
 ## 新增一句名句
 

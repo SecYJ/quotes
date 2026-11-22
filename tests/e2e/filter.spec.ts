@@ -39,7 +39,8 @@ test('B-04 直接打开带标签的网址', async ({ page }) => {
 test('B-05 不存在的标签：显示空状态', async ({ page }) => {
     await page.goto('/?tag=不存在')
     await expect(shown(page)).toHaveCount(0)
-    await expect(page.locator('.empty')).toBeVisible()
+    await expect(page.locator('.empty')).toBeInViewport()
+    await expect(page.locator('.lead')).toBeHidden()
 })
 
 test('C-01 点名句上的出处：只剩这个出处的名句', async ({ page }) => {

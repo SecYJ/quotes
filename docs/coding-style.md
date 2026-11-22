@@ -56,8 +56,9 @@ const storage = {
 ## 4. 样式
 
 - 改 UI 外观前先看 [design.md](./design.md)。
-- 颜色只用 `global.css` 里 `:root` 的 token（`--ground`、`--ink`、`--mute`、`--rule`、`--red`），不要在别处写死色码。红色只用在 design.md 列出的三个地方。
-- 不加卡片、阴影、渐层、圆角块；分组用线。
+- 颜色只用 `global.css` 里 `:root` 的 token（`--ground`、`--ink`、`--soft`、`--mute`、`--accent`、`--line`…），不要在别处写死色码。青色（`--accent`）只用在 design.md 列出的地方。
+- 不写 `style="…"` 属性：CSP 只放行 Astro 算过 hash 的内嵌样式，属性上的样式会被挡。要动态的值就在 script 里用 `style.setProperty('--x', …)` 设 CSS 变数。
+- 卡片、阴影、毛玻璃只用在 design.md 列出的浮动元件（标签栏、scroll spy、提示框、搜索框、复制按钮）；名句本身不加底色块。
 - 新的版面规则先写手机，再用 `min-width` media query 往上加。
 
 ## 5. 格式与 lint
