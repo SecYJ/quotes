@@ -14,7 +14,9 @@ export function startCopy() {
             state = 'failed'
         }
         button.dataset.state = state
-        status.textContent = state === 'done' ? '已复制' : '复制失败'
+        const message = state === 'done' ? '已复制' : '复制失败'
+        // 跟上一则一样的话，VoiceOver 会跳过不念；后面补一个不换行空格让它变成新的一则
+        status.textContent = status.textContent === message ? `${message}\u00a0` : message
         clearTimeout(Number(button.dataset.timer))
         button.dataset.timer = String(
             setTimeout(() => {

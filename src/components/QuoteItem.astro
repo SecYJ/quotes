@@ -12,67 +12,111 @@ const search = `${quote.content}\n${quote.speaker ?? ''}\n${quote.source.title}`
 ---
 
 <article
-    class="quote"
+    class="quote relative flex flex-col gap-6 rounded-lg [counter-increment:quote]
+        focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-[1rem] focus-visible:outline-accent-edge
+        lead:gap-9 lead:[view-transition-name:lead]
+        feed:justify-center feed:border-b feed:border-line feed:py-16
+        md:feed:min-h-[min(37.5rem,80svh)] md:feed:gap-8 md:feed:py-24
+        md:right:items-end md:right:text-right md:center:items-center md:center:text-center
+        print:feed:min-h-0 print:feed:break-inside-avoid"
     id={`q-${quote.id}`}
+    tabindex="-1"
     data-source={quote.source.id}
     data-tags={quote.tags.join('\n')}
     data-search={search}
 >
-    <span class="ghost" aria-hidden="true"></span>
-    <p class="meta">
-        <span class="no" aria-hidden="true"></span>
-        <span class="dash" aria-hidden="true"></span>
+    <p
+        class="relative flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-12 tracking-label text-mute tabular-nums
+            md:right:justify-end md:center:justify-center"
+    >
+        <span class="before:text-accent before:content-[counter(quote,decimal-leading-zero)]" aria-hidden="true"></span>
+        <span class="h-px w-7 bg-rule" aria-hidden="true"></span>
         <span class="kind">{kindLabel(quote.source)}</span>
-        <time class="date" datetime={isoDate(quote.added)}>
+        <time class="flex gap-[0.5em] tracking-[0.08em]" datetime={isoDate(quote.added)}>
             <span class="day">{monthDay(quote.added)}</span>
             <span class="year">{quote.added.getUTCFullYear()}</span>
         </time>
     </p>
-    <blockquote class="content" data-highlight data-punct>{splitPunct(quote.content).map((run) => (run.punct ? <span class="punct">{run.text}</span> : run.text))}</blockquote>
-    <p class="byline">
-        <span class="initial" aria-hidden="true">{initial(quote.source)}</span>
-        <span class="who">
+    <blockquote
+        class="content relative max-w-240 text-quote leading-[1.28] font-black tracking-[-0.005em] text-pretty wrap-anywhere
+            lead:max-w-260 lead:text-lead lead:leading-[1.18] lead:tracking-[-0.01em] lead:break-keep lead:text-balance
+            motion-safe:arrived:animate-arrive"
+        id={`c-${quote.id}`}
+        data-highlight
+        data-punct
+    >{splitPunct(quote.content).map((run) => (run.punct ? <span class="text-accent">{run.text}</span> : run.text))}</blockquote>
+    <p class="relative flex items-center gap-3.5 md:right:flex-row-reverse md:right:justify-end">
+        <span
+            class="flex size-10 flex-none items-center justify-center rounded-full border border-line-strong bg-wash text-15 font-black
+                lead:size-12 lead:text-18"
+            aria-hidden="true">{initial(quote.source)}</span
+        >
+        <span
+            class="who flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-16 font-bold lead:text-17
+                md:right:justify-end md:center:justify-center"
+        >
             {
                 quote.speaker && (
                     <>
                         <span class="speaker" data-highlight>
                             {quote.speaker}
                         </span>
-                        <span class="sep" aria-hidden="true">
+                        <span class="sep text-mute" aria-hidden="true">
                             ·
                         </span>
                     </>
                 )
             }
             <a
-                class="source-link"
+                class="source-link underline decoration-line-strong decoration-1 underline-offset-[0.3em] transition-[color,text-decoration-color] duration-200 hover:decoration-current"
                 href={`?source=${quote.source.id}`}
                 data-filter-source={quote.source.id}
                 data-highlight>{sourceName(quote.source)}</a
             >
-            {quote.detail && <span class="detail">{quote.detail}</span>}
+            {quote.detail && <span class="detail text-14 font-normal text-mute">{quote.detail}</span>}
         </span>
     </p>
-    {quote.note && <p class="note">{quote.note}</p>}
-    <p class="foot">
-        <span class="tags">
+    {
+        quote.note && (
+            <p class="note relative max-w-160 text-15 leading-[1.75] text-soft before:mr-3 before:font-mono before:text-11 before:tracking-label before:text-mute before:content-['NOTE']">
+                {quote.note}
+            </p>
+        )
+    }
+    <p class="relative flex flex-wrap items-center gap-x-5 gap-y-3 md:right:justify-end md:center:justify-center">
+        <span
+            class="tags flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-12 tracking-[0.08em] tabular-nums
+                md:right:justify-end md:center:justify-center"
+        >
             {
                 quote.tags.map((tag) => (
-                    <a href={`?tag=${encodeURIComponent(tag)}`} data-filter-tag={tag}>
+                    <a
+                        class="inline-flex min-h-11 items-center text-mute transition-colors duration-200 before:content-['#'] hover:text-ink"
+                        href={`?tag=${encodeURIComponent(tag)}`}
+                        data-filter-tag={tag}
+                    >
                         {tag}
                     </a>
                 ))
             }
         </span>
-        <button type="button" class="copy" data-copy={quote.content} aria-label="复制这句名句" title="复制">
-            <svg class="icon icon-copy" viewBox="0 0 24 24" aria-hidden="true">
+        <button
+            type="button"
+            class="copy flex size-11 cursor-pointer items-center justify-center rounded-full border border-line-strong bg-glass-strong text-soft
+                transition-[color,border-color,scale] duration-150 ease-glide hover:border-edge-hover hover:text-ink active:scale-94
+                data-[state=done]:border-accent-edge data-[state=done]:text-accent data-[state=failed]:text-soft print:hidden"
+            data-copy={quote.content}
+            aria-label="复制这句名句"
+            aria-describedby={`c-${quote.id}`}
+        >
+            <svg class="icon-stroke size-[1.0625rem] in-data-state:hidden" viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="9" y="9" width="11" height="11" rx="2"></rect>
                 <path d="M5 15V6a2 2 0 0 1 2-2h9"></path>
             </svg>
-            <svg class="icon icon-done" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="icon-stroke hidden size-[1.0625rem] in-data-[state=done]:block" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M20 6 9 17l-5-5"></path>
             </svg>
-            <svg class="icon icon-failed" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="icon-stroke hidden size-[1.0625rem] in-data-[state=failed]:block" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12"></path>
             </svg>
         </button>

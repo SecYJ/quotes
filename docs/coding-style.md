@@ -55,11 +55,20 @@ const storage = {
 
 ## 4. 样式
 
+样式用 Tailwind CSS v4：写成元素 class 上的 utility，Tailwind 写不出来的才写进 `src/styles/global.css`。
+
 - 改 UI 外观前先看 [design.md](./design.md)。
-- 颜色只用 `global.css` 里 `:root` 的 token（`--ground`、`--ink`、`--soft`、`--mute`、`--accent`、`--line`…），不要在别处写死色码。青色（`--accent`）只用在 design.md 列出的地方。
-- 不写 `style="…"` 属性：CSP 只放行 Astro 算过 hash 的内嵌样式，属性上的样式会被挡。要动态的值就在 script 里用 `style.setProperty('--x', …)` 设 CSS 变数。
+- **先用 utility**：版面、间距、字级、颜色、状态（`hover:`、`focus-visible:`、`data-[state=done]:`、`open:`、`backdrop:`、`starting:`、`motion-safe:`、`print:`）都写在 class 上。一次性的值用 arbitrary value（`max-w-[min(41rem,76svh)]`）或 arbitrary property（`[counter-reset:quote]`）。
+- **global.css 只放这些**：`@theme` 的 token、`@custom-variant`、`@utility`、`@keyframes`、全站的 `:focus-visible`，以及 utility 写不出来的规则（view transition 的伪元素、`animation-timeline` 捲动驱动的动画、scroll spy 直条的淡出遮罩）。
+- **颜色只用 `@theme` 的 token**（`bg-ground`、`text-mute`、`border-line-strong`、`text-accent`…）。不写死色码，也不用 `/N` 透明度修饰（`bg-white/20`）：Tailwind 用 color-mix 混色，跟原本的颜色差一点点；要新的透明度就加一个 token。Tailwind 预设的调色盘已经关掉。青色只用在 design.md 列出的地方。
+- **字级用 px 命名**：`text-12` 是 0.75rem、`text-15` 是 0.9375rem，名句是 `text-quote` / `text-lead`。这些 token 不带行高，行高用 `leading-[1.6]` 这种写法另外给。
+- **只能固定像素的地方写 `[2px]`**：带鱼屏的根字级会放大到 125%、150%，`h-0.5` 这类 rem 值会跟着变大。进度线、scroll spy 的格线这种要固定粗细的，写成 `h-[2px]`、`w-[6px]`。
+- **名句的样式跟着位置变**：issue.ts 会把名句搬到头条、侧栏或下方，所以用 global.css 定义的 variant：`lead:`（在头条里）、`feed:`（在往下的句子里）、`right:` / `center:`（48rem 以上三句一轮的靠右、置中）、`arrived:`（头条换人）、`pending:`（网址带筛选、还没筛好）、`current:`（`aria-current`）。
+- **class 要写成完整字串**：Tailwind 只扫 `src/pages`、`src/components`、`src/scripts` 的原始码找 class，用字串拼出来的 class（`` `col-start-${n}` ``）扫不到。script 产生的元素把 class 写成常数（palette.ts 的 `RESULT`、paint.ts 的 `MARK`）。
+- **语意 class 留着**：`quote`、`content`、`spy-list`、`palette-results` 这些名字没有样式，是 script 与 E2E 测试找元素用的，写在 utility 前面，不要删。
+- 不写 `style="…"` 属性：CSP 只放行 Astro 算过 hash 的内嵌样式，属性上的样式会被挡。要动态的值就在 script 里用 `style.setProperty('--x', …)` 设 CSS 变数，class 上用 `translate-y-[calc(var(--y,0px)-50%)]` 这样读。
 - 卡片、阴影、毛玻璃只用在 design.md 列出的浮动元件（标签栏、scroll spy、提示框、搜索框、复制按钮）；名句本身不加底色块。
-- 新的版面规则先写手机，再用 `min-width` media query 往上加。
+- 新的版面规则先写手机，再用 `md:`（48rem 以上，唯一的断点）往上加。
 
 ## 5. 格式与 lint
 

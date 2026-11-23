@@ -14,10 +14,65 @@ const tagList = [...tags].toSorted((a, b) => b[1] - a[1])
 const updated = quotes[0]?.added
 
 const SIDE = 3
-const CELLS = 24
+// 网格里会亮起来的格子（80 栏 × 24 列，第 41 栏从视窗正中间开始）：中间、两侧、更外面各撒一些，
+// 手机、桌机、带鱼屏都看得到。class 要写成完整的字串，Tailwind 才扫得到
+const CELLS = [
+    'col-start-34 row-start-12 motion-safe:animate-[glint_5.8s_ease-in-out_-5.9s_infinite]',
+    'col-start-39 row-start-11 motion-safe:animate-[glint_7.3s_ease-in-out_-1.8s_infinite]',
+    'col-start-49 row-start-7 motion-safe:animate-[glint_9.8s_ease-in-out_-11.3s_infinite]',
+    'col-start-63 row-start-10 motion-safe:animate-[glint_8.5s_ease-in-out_-0.4s_infinite]',
+    'col-start-39 row-start-9 motion-safe:animate-[glint_11.5s_ease-in-out_-6.2s_infinite]',
+    'col-start-33 row-start-11 motion-safe:animate-[glint_11.1s_ease-in-out_-1.3s_infinite]',
+    'col-start-29 row-start-9 motion-safe:animate-[glint_11.5s_ease-in-out_-0.3s_infinite]',
+    'col-start-46 row-start-9 motion-safe:animate-[glint_6.0s_ease-in-out_-5.5s_infinite]',
+    'col-start-26 row-start-5 motion-safe:animate-[glint_11.9s_ease-in-out_-11.9s_infinite]',
+    'col-start-52 row-start-10 motion-safe:animate-[glint_6.9s_ease-in-out_-0.1s_infinite]',
+    'col-start-44 row-start-1 motion-safe:animate-[glint_6.9s_ease-in-out_-6.7s_infinite]',
+    'col-start-61 row-start-7 motion-safe:animate-[glint_10.3s_ease-in-out_-4.3s_infinite]',
+    'col-start-17 row-start-11 motion-safe:animate-[glint_11.4s_ease-in-out_-10.9s_infinite]',
+    'col-start-26 row-start-6 motion-safe:animate-[glint_6.2s_ease-in-out_-8.0s_infinite]',
+    'col-start-36 row-start-1 motion-safe:animate-[glint_9.3s_ease-in-out_-2.8s_infinite]',
+    'col-start-29 row-start-6 motion-safe:animate-[glint_11.0s_ease-in-out_-7.6s_infinite]',
+    'col-start-39 row-start-5 motion-safe:animate-[glint_8.7s_ease-in-out_-7.4s_infinite]',
+    'col-start-39 row-start-4 motion-safe:animate-[glint_11.6s_ease-in-out_-6.7s_infinite]',
+    'col-start-46 row-start-12 motion-safe:animate-[glint_11.2s_ease-in-out_-10.7s_infinite]',
+    'col-start-42 row-start-3 motion-safe:animate-[glint_11.4s_ease-in-out_-0.7s_infinite]',
+    'col-start-43 row-start-8 motion-safe:animate-[glint_11.4s_ease-in-out_-10.9s_infinite]',
+    'col-start-31 row-start-4 motion-safe:animate-[glint_9.1s_ease-in-out_-4.2s_infinite]',
+    'col-start-21 row-start-8 motion-safe:animate-[glint_10.4s_ease-in-out_-11.3s_infinite]',
+    'col-start-59 row-start-4 motion-safe:animate-[glint_10.1s_ease-in-out_-10.6s_infinite]',
+    'col-start-19 row-start-10 motion-safe:animate-[glint_7.3s_ease-in-out_-8.7s_infinite]',
+    'col-start-46 row-start-13 motion-safe:animate-[glint_9.0s_ease-in-out_-8.2s_infinite]',
+    'col-start-45 row-start-6 motion-safe:animate-[glint_6.1s_ease-in-out_-0.9s_infinite]',
+    'col-start-57 row-start-4 motion-safe:animate-[glint_9.6s_ease-in-out_-5.2s_infinite]',
+    'col-start-66 row-start-12 motion-safe:animate-[glint_6.4s_ease-in-out_-7.7s_infinite]',
+    'col-start-43 row-start-1 motion-safe:animate-[glint_9.8s_ease-in-out_-5.6s_infinite]',
+    'col-start-43 row-start-11 motion-safe:animate-[glint_6.7s_ease-in-out_-4.5s_infinite]',
+    'col-start-44 row-start-2 motion-safe:animate-[glint_8.6s_ease-in-out_-11.1s_infinite]',
+    'col-start-42 row-start-10 motion-safe:animate-[glint_10.3s_ease-in-out_-6.5s_infinite]',
+    'col-start-25 row-start-6 motion-safe:animate-[glint_11.2s_ease-in-out_-6.7s_infinite]',
+    'col-start-35 row-start-3 motion-safe:animate-[glint_9.0s_ease-in-out_-0.6s_infinite]',
+    'col-start-48 row-start-9 motion-safe:animate-[glint_6.7s_ease-in-out_-10.6s_infinite]',
+    'col-start-15 row-start-12 motion-safe:animate-[glint_11.9s_ease-in-out_-11.5s_infinite]',
+    'col-start-37 row-start-4 motion-safe:animate-[glint_6.5s_ease-in-out_-8.8s_infinite]',
+    'col-start-53 row-start-4 motion-safe:animate-[glint_8.8s_ease-in-out_-2.4s_infinite]',
+    'col-start-15 row-start-2 motion-safe:animate-[glint_9.8s_ease-in-out_-10.7s_infinite]'
+    
+]
+// 标签栏两端与 scroll spy 上下的箭头；到头时变淡、点不到，但留在 Tab 顺序里，焦点不会突然不见
+const ARROW =
+    'hidden h-11 w-8 flex-none cursor-pointer touch-manipulation md:w-9 items-center justify-center rounded-full text-soft transition-[background-color,color,opacity] duration-200 hover:bg-wash hover:text-ink in-data-overflow:flex aria-disabled:pointer-events-none aria-disabled:opacity-30'
+const SPY_ARROW =
+    'hidden h-7 w-11 flex-none cursor-pointer items-center justify-center text-mute transition-[color,opacity] duration-200 hover:text-ink in-data-overflow:flex aria-disabled:pointer-events-none aria-disabled:opacity-30'
+const INDEX_LINK =
+    'flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-14 md:px-4 font-semibold whitespace-nowrap text-soft transition-[background-color,color] duration-250 hover:bg-wash hover:text-ink current:bg-ink current:text-ground'
 ---
 
-<html lang="zh-CN">
+<html
+    lang="zh-CN"
+    class="scheme-dark scroll-pb-22 [text-size-adjust:100%] selection:bg-accent-wash selection:text-ink motion-safe:scroll-smooth
+        min-[140rem]:text-[125%] min-[200rem]:text-[150%]"
+>
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,112 +81,277 @@ const CELLS = 24
         <meta name="description" content="一个人收集的名句：剧、书、现实生活里听到的句子，每句都记着出处。" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>拾句</title>
+        <script is:inline>if (location.search) document.documentElement.classList.add('pending')</script>
     </head>
-    <body>
-        <div class="floor" aria-hidden="true">
-            <div class="plane">{Array.from({ length: CELLS }, () => <i />)}</div>
+    <body class="bg-ground font-sans text-16 leading-[1.6] text-ink antialiased">
+        <div
+            class="floor pointer-events-none fixed inset-0 -z-1 overflow-hidden mask-radial-[110%_80%] mask-radial-from-30% mask-radial-at-top print:hidden"
+            aria-hidden="true"
+        >
+            <div class="absolute inset-x-0 top-0 h-[70vh] bg-radial-[ellipse_50%_60%_at_50%_0%] from-accent-wash to-transparent opacity-50"></div>
+            <div class="absolute top-0 left-1/2 h-[1536px] w-[5120px] -translate-x-1/2">
+                <svg class="absolute inset-0 size-full">
+                    <defs>
+                        <pattern id="grid-cell" width="64" height="64" patternUnits="userSpaceOnUse">
+                            <path class="fill-none stroke-line" d="M0 .5H64M.5 0V64"></path>
+                        </pattern>
+                        <pattern id="grid-cross" x="128" y="128" width="256" height="256" patternUnits="userSpaceOnUse">
+                            <path class="fill-none stroke-rule" d="M123 128.5H134M128.5 123V134"></path>
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#grid-cell)"></rect>
+                    <rect width="100%" height="100%" fill="url(#grid-cross)"></rect>
+                </svg>
+                <div class="absolute inset-0 grid grid-cols-[repeat(80,64px)] grid-rows-[repeat(24,64px)]">
+                    {
+                        CELLS.map((cell) => (
+                            <i
+                                class={`mt-px ml-px size-[63px] bg-wash opacity-0 nth-[3n+1]:bg-accent-edge nth-[3n+1]:shadow-[0_0_40px_var(--color-accent-glow)] motion-reduce:nth-[3n+1]:opacity-40 ${cell}`}
+                            />
+                        ))
+                    }
+                </div>
+            </div>
         </div>
-        <div class="progress" aria-hidden="true"></div>
+        <div
+            class="progress fixed inset-x-0 top-0 z-25 h-[2px] origin-left scale-x-[var(--p,0)] bg-accent shadow-glow
+                transition-[scale] duration-500 ease-glide motion-reduce:transition-none print:hidden"
+            aria-hidden="true"
+        >
+        </div>
 
-        <div class="site">
-            <header class="mast">
-                <a class="brand" href="/">
-                    <Logo class="logo" aria-hidden="true" />
-                    <span class="brand-text">
-                        <span class="mast-title">拾句</span>
-                        <span class="mast-sub">QUOTES</span>
-                    </span>
-                </a>
-                <form class="search" role="search" action="" method="get">
-                    <label for="q" class="visually-hidden">搜索句子、说话人或出处</label>
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <div class="mx-auto max-w-300 px-gutter pb-36 md:pr-[calc(var(--spacing-gutter)+2.5rem)]">
+            <header class="flex flex-wrap items-center justify-between gap-4 py-5.5">
+                <h1>
+                    <a class="brand flex items-center gap-3" href="/">
+                        <Logo class="size-9 flex-none" aria-hidden="true" />
+                        <span class="flex flex-col gap-0.5">
+                            <span class="text-17 leading-[1.2] font-extrabold tracking-[0.06em]">拾句</span>
+                            <span class="font-mono text-10 tracking-[0.18em] text-mute tabular-nums">QUOTES</span>
+                        </span>
+                    </a>
+                </h1>
+                <button
+                    type="button"
+                    class="search-open flex min-h-11 max-w-88 flex-[1_1_16rem] cursor-pointer items-center gap-2.5 rounded-full border border-line-strong
+                        bg-glass pr-2 pl-4 text-left text-14 text-soft backdrop-blur-[10px] transition-[border-color,color] duration-200
+                        hover:border-edge-hover hover:text-ink print:hidden"
+                    aria-haspopup="dialog"
+                    aria-keyshortcuts="Control+K Meta+K"
+                >
+                    <svg class="icon-stroke size-4.5" viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle>
                         <path d="m20 20-3.5-3.5"></path>
                     </svg>
-                    <input id="q" name="q" type="search" placeholder="找一句话" autocomplete="off" />
-                    <span class="search-count" aria-hidden="true">{quotes.length} 句</span>
-                </form>
+                    <span class="min-w-0 flex-1 truncate">找一句话</span>
+                    <kbd class="search-kbd hidden flex-none font-mono text-11 tracking-[0.08em] text-mute md:block" aria-hidden="true">Ctrl K</kbd>
+                    <span class="flex h-7.5 flex-none items-center rounded-full bg-wash px-2.5 font-mono text-11 text-mute tabular-nums" aria-hidden="true"
+                        >{quotes.length} 句</span
+                    >
+                </button>
             </header>
 
-            <p class="dateline">
-                <span class="dateline-mark">{updated && <>最后写下 {formatDate(updated)}</>}</span>
-                <span class="dateline-rule" aria-hidden="true"></span>
-                <span>{quotes.length} 句 · {sourceCount} 个出处</span>
-            </p>
+            <main class="issue [counter-reset:quote] pending:invisible pending:animate-pending">
+                <p class="dateline mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-12 tracking-[0.12em] text-mute tabular-nums">
+                    <span
+                        class="flex items-center gap-2 text-accent before:size-2 before:rounded-full before:bg-accent before:shadow-glow before:content-['']"
+                        >{updated && <>最后写下 {formatDate(updated)}</>}</span
+                    >
+                    <span class="h-px min-w-10 flex-1 bg-line-strong" aria-hidden="true"></span>
+                    <span>{quotes.length} 句 · {sourceCount} 个出处</span>
+                </p>
 
-            <p class="status" aria-live="polite" hidden>
-                <span class="status-text"></span>
-                <a href="?" class="clear">清除筛选</a>
-            </p>
+                <div aria-live="polite">
+                    <p class="status mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono text-13 text-soft tabular-nums" hidden>
+                        <span class="status-text"></span>
+                        <a href="?" class="clear text-accent underline underline-offset-[0.25em]">清除筛选</a>
+                    </p>
+                </div>
 
-            <main class="issue">
-                <section class="lead" aria-label="最新">
+                <section class="lead relative pt-10 pb-12 md:flex md:min-h-[min(41rem,76svh)] md:flex-col md:justify-center md:pt-8 md:pb-16">
                     {quotes.slice(0, 1).map((q) => <QuoteItem quote={q} />)}
                 </section>
-                <a class="cue" href="#feed" hidden={quotes.length < 2}>
+                <a
+                    class="cue mx-auto flex w-max flex-col items-center gap-3 p-4 font-mono text-11 tracking-[0.18em] text-soft tabular-nums print:hidden"
+                    href="#feed"
+                    hidden={quotes.length < 2}
+                >
                     <span>往下滑 · 还有 <span class="cue-count">{Math.max(quotes.length - 1, 0)}</span> 句</span>
-                    <span class="cue-line" aria-hidden="true"></span>
+                    <span
+                        class="relative h-11 w-px overflow-hidden bg-track after:absolute after:inset-x-0 after:top-0 after:bottom-1/2 after:bg-accent
+                            after:content-[''] motion-safe:after:animate-cue"
+                        aria-hidden="true"></span>
                 </a>
-                <div class="feed" id="feed">
-                    <section class="side" aria-label="接着">
+                <div class="feed pt-12" id="feed">
+                    <section class="side">
                         {quotes.slice(1, 1 + SIDE).map((q) => <QuoteItem quote={q} />)}
                     </section>
-                    <section class="rest" aria-label="更早">
+                    <section class="rest">
                         {quotes.slice(1 + SIDE).map((q) => <QuoteItem quote={q} />)}
                     </section>
                 </div>
-                <p class="empty" hidden>
-                    这里没有符合的句子。<a href="?" class="clear">清除筛选</a>
+                <p class="empty my-12 rounded-[1.75rem] border border-dashed border-line-strong px-6 py-16 text-center text-20 font-black" hidden>
+                    这里没有符合的句子。<a
+                        href="?"
+                        class="clear mt-3 block font-mono text-13 font-normal text-accent underline underline-offset-[0.25em]">清除筛选</a
+                    >
                 </p>
             </main>
 
-            <footer class="colophon">拾句 · 听到的句子，都记着出处</footer>
+            <footer class="colophon pt-16 text-center font-mono text-11 tracking-label text-mute tabular-nums pending:invisible pending:animate-pending">
+                拾句 · 听到的句子，都记着出处
+            </footer>
         </div>
 
-        <nav class="spy" aria-label="名句进度" hidden={quotes.length < 2}>
-            <span class="spy-no" aria-hidden="true">--</span>
-            <ol class="spy-list">
+        <nav
+            class="spy fixed top-1/2 right-5 z-20 hidden -translate-y-1/2 flex-col items-center gap-1.5 rounded-full border border-line bg-glass-soft py-3
+                backdrop-blur-[10px] md:flex pending:invisible pending:animate-pending print:hidden"
+            aria-label="名句进度"
+            hidden={quotes.length < 2}
+        >
+            <span class="spy-no pb-1 font-mono text-10 text-soft tabular-nums" aria-hidden="true">--</span>
+            <button type="button" class={SPY_ARROW} data-page="prev" aria-label="往上看格子" aria-disabled="true">
+                <svg class="icon-stroke size-4 stroke-2" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+            </button>
+            <ol data-pager class="spy-list relative flex max-h-[min(15.75rem,calc(100vh-18.25rem))] scroll-py-8 flex-col overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {
                     quotes.map((q) => (
                         <li>
-                            <a href={`#q-${q.id}`} data-spy={`q-${q.id}`} aria-label={`跳到：${q.content}`}>
-                                <span class="spy-bar" />
+                            <a
+                                class="group flex h-7 w-11 flex-none items-center justify-center"
+                                href={`#q-${q.id}`}
+                                data-spy={`q-${q.id}`}
+                                aria-label={`跳到：${q.content}`}
+                            >
+                                <span class="h-5 w-[6px] scale-y-40 rounded-full bg-tick transition-[scale,background-color] duration-400 ease-glide group-hover:bg-tick-hover group-current:scale-y-100 group-current:bg-accent" />
                             </a>
                         </li>
                     ))
                 }
             </ol>
-            <div class="spy-tip" aria-hidden="true">
-                <span class="spy-tip-meta"><span class="spy-tip-no"></span> · <span class="spy-tip-kind"></span></span>
-                <span class="spy-tip-text"></span>
-                <span class="spy-tip-source"></span>
+            <button type="button" class={SPY_ARROW} data-page="next" aria-label="往下看格子" aria-disabled="true">
+                <svg class="icon-stroke size-4 stroke-2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+            <div
+                class="spy-tip pointer-events-none absolute top-0 right-[calc(100%+0.625rem)] w-70 translate-y-[calc(var(--y,0px)-50%)] rounded-2xl border
+                    border-line-strong bg-glass-strong px-4.5 py-4 opacity-0 shadow-tip transition-[opacity,translate] duration-[0.15s,0.22s]
+                    ease-[ease-out,var(--ease-glide)] after:absolute after:inset-y-0 after:-right-2.5 after:left-full after:content-['']
+                    in-data-snap:transition-opacity in-data-tip:pointer-events-auto in-data-tip:opacity-100 motion-reduce:transition-none"
+                aria-hidden="true"
+            >
+                <span class="mb-2 block font-mono text-10 tracking-label text-mute tabular-nums"
+                    ><span class="spy-tip-no text-accent"></span> · <span class="spy-tip-kind"></span></span
+                >
+                <span class="spy-tip-text line-clamp-4 text-16 leading-[1.55] font-bold"></span>
+                <span class="spy-tip-source mt-2 block text-12 text-mute"></span>
             </div>
         </nav>
 
-        <nav class="index" aria-label="按标签筛选">
-            <h2 class="visually-hidden">标签</h2>
-            <ul class="index-list">
-                <li><a href="?" data-filter-tag="" aria-current="true">全部</a></li>
+        <nav
+            class="index fixed right-19.5 bottom-4 left-3 z-20 mx-auto flex w-fit max-w-[calc(100%-5.625rem)] items-center rounded-full border border-line-strong bg-dock shadow-dock
+                backdrop-blur-[18px] backdrop-saturate-140 md:inset-x-23 md:max-w-[calc(100%-11.5rem)] print:hidden"
+            aria-label="按标签筛选"
+        >
+            <h2 class="sr-only">标签</h2>
+            <button type="button" class={`ml-1.5 ${ARROW}`} data-page="prev" aria-label="往前看标签" aria-disabled="true">
+                <svg class="icon-stroke size-4.5 stroke-2" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            </button>
+            <ul
+                data-pager
+                class="index-list relative flex max-w-[var(--fit,none)] min-w-0 scroll-px-6 gap-1 overflow-x-auto overscroll-x-contain rounded-[inherit] p-1.5
+                    [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+                <li class="flex-none"><a class={INDEX_LINK} href="?" data-filter-tag="" aria-current="true">全部</a></li>
                 {
                     tagList.map(([tag, count]) => (
-                        <li>
-                            <a href={`?tag=${encodeURIComponent(tag)}`} data-filter-tag={tag}>
+                        <li class="flex-none">
+                            <a class={INDEX_LINK} href={`?tag=${encodeURIComponent(tag)}`} data-filter-tag={tag}>
                                 {tag}
-                                <span class="count">{count}</span>
+                                <span class="count font-mono text-11 font-normal text-mute in-current:text-ground-dim">{count}</span>
                             </a>
                         </li>
                     ))
                 }
             </ul>
+            <button type="button" class={`mr-1.5 ${ARROW}`} data-page="next" aria-label="往后看标签" aria-disabled="true">
+                <svg class="icon-stroke size-4.5 stroke-2" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </button>
         </nav>
 
-        <p class="visually-hidden" aria-live="polite" data-copy-status></p>
+        <button
+            type="button"
+            class="to-top invisible fixed right-3 bottom-4 z-21 flex size-14.5 translate-y-4 scale-90 cursor-pointer items-center justify-center rounded-full
+                border border-line-strong bg-dock text-ink opacity-0 shadow-button backdrop-blur-[18px]
+                [transition:opacity_0.35s_ease,translate_0.45s_var(--ease-glide),scale_0.45s_var(--ease-glide),visibility_0s_linear_0.45s]
+                hover:border-edge-hover data-shown:visible data-shown:translate-y-0 data-shown:scale-100 data-shown:opacity-100
+                data-shown:[transition:opacity_0.35s_ease,translate_0.45s_var(--ease-glide),scale_0.45s_var(--ease-glide),visibility_0s]
+                data-shown:active:scale-94 md:right-6 md:bottom-6 md:size-13
+                motion-reduce:[transition:opacity_0.2s_ease,visibility_0s_linear_0.2s]
+                motion-reduce:data-shown:[transition:opacity_0.2s_ease,visibility_0s] print:hidden"
+            aria-label="回到顶部"
+        >
+            <svg class="icon-stroke size-5 stroke-2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 19V5"></path>
+                <path d="m5 12 7-7 7 7"></path>
+            </svg>
+        </button>
+
+        <dialog
+            class="palette m-auto mt-[14vh] max-h-[min(32rem,calc(100svh-4rem))] w-[min(38.75rem,calc(100%-2rem))] translate-y-3 scale-98 overflow-hidden
+                rounded-[1.375rem] border border-line-strong bg-glass-strong p-0 text-ink opacity-0 shadow-dialog
+                transition-[opacity,translate,scale] duration-[0.2s,0.3s,0.3s] ease-[ease-out,var(--ease-glide),var(--ease-glide)]
+                open:flex open:translate-y-0 open:scale-100 open:flex-col open:opacity-100
+                starting:open:translate-y-3 starting:open:scale-98 starting:open:opacity-0
+                motion-reduce:transition-opacity motion-reduce:duration-200 motion-reduce:ease-out
+                [&:modal]:overscroll-contain
+                backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-scrim backdrop:opacity-0 backdrop:backdrop-blur-[6px]
+                backdrop:transition-opacity backdrop:duration-200 backdrop:ease-out open:backdrop:opacity-100 starting:open:backdrop:opacity-0"
+            aria-label="搜索名句"
+            closedby="any"
+        >
+            <search>
+                <form
+                    class="palette-bar flex items-center gap-3 border-b border-line py-2 pr-2 pl-5 text-mute focus-within:shadow-[inset_0_-2px_0_var(--color-accent)]"
+                    action=""
+                    method="get"
+                >
+                    <svg class="icon-stroke size-5" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-3.5-3.5"></path>
+                    </svg>
+                    <label for="q" class="sr-only">搜索句子、说话人或出处</label>
+                    <input
+                        id="q"
+                        name="q"
+                        type="search"
+                        class="h-13 min-w-0 flex-1 bg-transparent p-0 text-18 text-ink outline-none placeholder:text-mute [&::-webkit-search-cancel-button]:invert-60"
+                        placeholder="搜索句子、说话人或出处…"
+                        autocomplete="off"
+                        enterkeyhint="search"
+                    />
+                    <button
+                        type="button"
+                        class="palette-close leading-normal min-h-9 flex-none cursor-pointer rounded-[0.625rem] bg-wash px-3 font-mono text-12 text-soft hover:text-ink"
+                        >关闭</button
+                    >
+                </form>
+            </search>
+            <p class="palette-label px-5 pt-3.5 pb-1.5 font-mono text-11 tracking-label text-mute"></p>
+            <p class="palette-announce sr-only" aria-live="polite"></p>
+            <ol class="palette-results overflow-y-auto overscroll-contain px-2 pb-2"></ol>
+        </dialog>
+
+        <p class="sr-only" aria-live="polite" data-copy-status></p>
 
         <script>
             import { startCopy } from '@/scripts/copy'
             import { startIssue } from '@/scripts/issue'
+            import { startPalette } from '@/scripts/palette'
             import { startSpy } from '@/scripts/spy'
-            startIssue(startSpy())
+            import { startTagBar } from '@/scripts/tagbar'
+            // 标签栏先量好宽度，筛选时才捲得到选中的标签
+            startTagBar()
+            startPalette(startIssue(startSpy()))
             startCopy()
         </script>
     </body>

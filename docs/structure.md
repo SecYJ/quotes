@@ -13,15 +13,21 @@ src/
   components/          QuoteItem.astro（一句名句）
   pages/index.astro    阅览页（唯一的页面）
   scripts/issue.ts     浏览器里的筛选、搜索、网址同步与头条/侧栏/下方分配
-  scripts/spy.ts       右边的 scroll spy 与上方的阅读进度线
+  scripts/spy.ts       阅读位置：右边的 scroll spy、上方的进度线、右下角的回到顶部
+  scripts/tagbar.ts    底部标签栏：桌机最多露出 6 个标签、手机 3 个
+  scripts/pager.ts     捲动区两端的箭头与淡出（标签栏横的、scroll spy 直的共用）
+  scripts/palette.ts   搜索面板（<dialog>，Ctrl / ⌘ + K）
+  scripts/paint.ts     重画文字：搜索命中包 <mark>、标点包成青色（issue.ts 与 palette.ts 共用）
   scripts/copy.ts      名句上的复制图标：把内容写进剪贴板
-  styles/global.css    颜色 token 与所有样式（见 docs/design.md）
-public/_headers        Cloudflare Pages 的回应标头：CSP、禁止被放进 iframe；build 时原样复制到 dist/
+  styles/global.css    Tailwind 的入口：设计 token（@theme）、自订 variant、keyframes 与 utility 写不出来的样式；其余样式都是 .astro 与 script 里的 Tailwind class（见 docs/coding-style.md）
+public/_headers        Cloudflare Pages 的回应标头：CSP（含 Trusted Types 与防跳动 script 的 hash）、nosniff、COOP、禁止被放进 iframe、/_astro/* 长期快取；build 时原样复制到 dist/
 public/favicon.svg     favicon（Gemini 设计，跟 logo 同一个图形加深色底）
+.agents/skills/modern-web-guidance  Google 的 modern-web-guidance skill（`npx modern-web-guidance@latest install` 装的），写 HTML/CSS/前端 JS 前查指南；.claude/skills/ 里有 symlink
+skills-lock.json       上面那个 skill 的版本锁定档（安装程式产生）
 tests/e2e/             Playwright E2E 测试：*.spec.ts、共用的 test.ts（@e2e/test）、fixtures/sources/ 测试资料
 playwright.config.ts   E2E 设定：用 LINES_SOURCES 指向测试资料 build 到 dist-e2e/，桌机与手机两个 project
-astro.config.mjs       Astro 设定（样式内嵌、security.csp 产生 hash；脚本不内嵌）
-tsconfig.json          继承 astro/tsconfigs/strict，`@/*` → `src/*`，`@e2e/*` → `tests/e2e/*`
+astro.config.mjs       Astro 设定（Tailwind 的 Vite plugin、样式内嵌、security.csp 产生 hash；脚本不内嵌）
+tsconfig.json          继承 astro/tsconfigs/strict，排除 dist、tmp 与 .agents，`@/*` → `src/*`，`@e2e/*` → `tests/e2e/*`
 pnpm-workspace.yaml    pnpm 设定（minimumReleaseAge 例外、@emnapi/runtime override）
 .oxlintrc.json         lint 设定（「只用 @/ import」、func-style、eslint-plugin-zod）
 knip.json              knip 设定（verify 脚本当 entry）

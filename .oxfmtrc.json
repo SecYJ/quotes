@@ -4,5 +4,13 @@
     "tabWidth": 4,
     "semi": false,
     "singleQuote": true,
-    "ignorePatterns": ["pnpm-lock.yaml", "**/*.md", ".astro/**", "dist/**", "dist-e2e/**"]
+    "ignorePatterns": [
+        "pnpm-lock.yaml",
+        "**/*.md",
+        ".astro/**",
+        "dist/**",
+        "dist-e2e/**",
+        ".agents/**",
+        "skills-lock.json"
+    ]
 }

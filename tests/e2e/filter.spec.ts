@@ -73,3 +73,41 @@ test('C-05 按住 Ctrl 点出处：不改目前页面的筛选', async ({ page }
     await expect(shown(page)).toHaveText(ALL)
     expect(new URL(page.url()).search).toBe('')
 })
+
+test('B-06 点标签用 view transition 转场，头条有自己的转场名称', async ({ page }) => {
+    await page.addInitScript(() => {
+        const original = document.startViewTransition.bind(document)
+        Object.assign(window, { transitions: 0 })
+        document.startViewTransition = (update) => {
+            ;(window as unknown as { transitions: number }).transitions++
+            return original(update)
+        }
+    })
+    await page.goto('/')
+    await page.locator('.index a[data-filter-tag="职场"]').click()
+    await expect(shown(page)).toHaveText([Q.A, Q.B])
+    expect(
+        await page.evaluate(() => (window as unknown as { transitions: number }).transitions),
+    ).toBe(1)
+    await expect(page.locator('.lead .quote')).toHaveCSS('view-transition-name', 'lead')
+})
+
+test('B-07 减少动态时不用 view transition', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addInitScript(() => {
+        document.startViewTransition = () => {
+            throw new Error('不该转场')
+        }
+    })
+    await page.goto('/')
+    await page.locator('.index a[data-filter-tag="职场"]').click()
+    await expect(shown(page)).toHaveText([Q.A, Q.B])
+})
+
+test('B-08 用键盘在名句上点标签：筛选后焦点还在那个标签上', async ({ page }) => {
+    const tag = quote(page, Q.D).locator('.tags a', { hasText: '爱情' })
+    await tag.focus()
+    await page.keyboard.press('Enter')
+    await expect(shown(page)).toHaveText([Q.D, Q.E])
+    await expect(tag).toBeFocused()
+})

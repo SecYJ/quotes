@@ -54,3 +54,10 @@ test('A-06 索引的标签按句数排列，没有出处清单', async ({ page }
 test('A-07 没筛选时状态列隐藏', async ({ page }) => {
     await expect(page.locator('.status')).toBeHidden()
 })
+
+test('A-08 页面只有一个 h1（站名），名句的分区没有多余的 region 名称', async ({ page }) => {
+    await expect(page.locator('h1')).toHaveCount(1)
+    await expect(page.locator('h1')).toContainText('拾句')
+    await expect(page.locator('main .dateline')).toHaveCount(1)
+    await expect(page.locator('section[aria-label]')).toHaveCount(0)
+})

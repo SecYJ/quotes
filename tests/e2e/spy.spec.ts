@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { ALL, Q, expect, test } from '@e2e/test'
 
 test.beforeEach(async ({ page }) => {
@@ -92,6 +93,8 @@ test('I-06 往下的句子捲进来时有淡入的动画', async ({ page }) => {
     expect(name).toBe('reveal')
     await page.emulateMedia({ media: 'print' })
     await expect(page.locator('.feed .quote .content').last()).toHaveCSS('opacity', '1')
+    for (const fixed of ['.floor', '.index', '.spy', '.progress'])
+        await expect(page.locator(fixed), `${fixed} 不印`).toBeHidden()
 })
 
 test('I-07 滑鼠悬停打开的提示框，按 Esc 也能关掉', async ({ page }) => {
@@ -120,3 +123,98 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const)
         await links.first().click()
         await expect(no).toHaveText('01')
     })
+
+test('I-09 往下读将近一屏才出现「回到顶部」，点了回到最上面、焦点到刊头', async ({ page }) => {
+    await page.evaluate(() => (document.body.style.paddingBottom = '300vh'))
+    const toTop = page.locator('.to-top')
+    await expect(toTop).toBeHidden()
+    await page.evaluate(() => scrollTo({ top: innerHeight * 1.5, behavior: 'instant' }))
+    await expect(toTop).toBeVisible()
+    await toTop.click()
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+    await expect(page.locator('.brand')).toBeFocused()
+    await expect(toTop).toBeHidden()
+})
+
+test('I-10 名句后面没有描边的大号码', async ({ page }) => {
+    await expect(page.locator('.ghost')).toHaveCount(0)
+})
+
+test('I-11 scroll spy 的每一格至少 24×24（WCAG 2.5.8）', async ({ page }) => {
+    const boxes = await page
+        .locator('.spy-list li:not([hidden]) a')
+        .evaluateAll((els) => els.map((a) => a.getBoundingClientRect()))
+    for (const box of boxes) {
+        expect(box.width).toBeGreaterThanOrEqual(24)
+        expect(box.height).toBeGreaterThanOrEqual(24)
+    }
+})
+
+test('I-12 视窗矮、格子放不下时直条自己捲动，目前那格一直看得到', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 400 })
+    await page.goto('/')
+    const list = page.locator('.spy-list')
+    expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight), '格子比直条高').toBe(
+        true,
+    )
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+    const current = page.locator('.spy-list a[aria-current]')
+    await expect(current).toHaveAttribute('data-spy', /.+/)
+    await expect
+        .poll(async () => {
+            const [box, frame] = await Promise.all([
+                current.evaluate((a) => a.getBoundingClientRect().toJSON()),
+                list.evaluate((el) => el.getBoundingClientRect().toJSON()),
+            ])
+            return box.top >= frame.top && box.bottom <= frame.bottom
+        }, '目前那格在直条看得到的范围里')
+        .toBe(true)
+})
+
+// scroll spy 最后一格是不是整个在直条看得到的范围里
+function lastInList(page: Page) {
+    return page
+        .locator('.spy-list li')
+        .last()
+        .evaluate((li) => {
+            const frame = li.parentElement!.getBoundingClientRect()
+            const box = li.getBoundingClientRect()
+            return box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1
+        })
+}
+
+test('I-13 格子放不下时，上下箭头翻直条里的格子，页面与目前那句不动；到头的那边停用', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1440, height: 400 })
+    await page.goto('/')
+    const up = page.locator('.spy [data-page="prev"]')
+    const down = page.locator('.spy [data-page="next"]')
+    await expect(up).toBeVisible()
+    await expect(up).toHaveAttribute('aria-disabled', 'true')
+    for (const box of [await up.boundingBox(), await down.boundingBox()]) {
+        expect(box!.width).toBeGreaterThanOrEqual(24)
+        expect(box!.height).toBeGreaterThanOrEqual(24)
+    }
+    expect(await lastInList(page), '一开始最后一格在直条外面').toBe(false)
+    // 平滑捲动途中箭头可能刚好停用（点不到），所以每次按完等它捲完再看要不要再按
+    await expect(async () => {
+        if ((await down.getAttribute('aria-disabled')) === 'false')
+            await down.click({ force: true })
+        await expect(down).toHaveAttribute('aria-disabled', 'true', { timeout: 1000 })
+    }).toPass()
+    expect(await lastInList(page), '翻到底后最后一格露出来').toBe(true)
+    await expect(up).toHaveAttribute('aria-disabled', 'false')
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    await expect(page.locator('.spy-no')).toHaveText('01')
+})
+
+test('I-14 都放得下时没有箭头：标签栏 6 个全露出来，scroll spy 的格子也全露出来', async ({
+    page,
+}) => {
+    await expect(page.locator('.index-list > li')).toHaveCount(6)
+    for (const li of await page.locator('.index-list > li').all())
+        await expect(li).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('[data-page]')).toHaveCount(4)
+    for (const arrow of await page.locator('[data-page]').all()) await expect(arrow).toBeHidden()
+})

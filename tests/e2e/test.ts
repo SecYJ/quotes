@@ -40,3 +40,15 @@ export function quote(page: Page, content: string) {
 export function params(page: Page) {
     return new URL(page.url()).searchParams
 }
+
+// 搜索框在搜索面板（<dialog>）里：没打开就先点刊头的按钮
+export async function search(page: Page, q: string) {
+    const open = await page.locator('.palette').evaluate((d: HTMLDialogElement) => d.open)
+    if (!open) await page.locator('.search-open').click()
+    await page.fill('#q', q)
+}
+
+export async function closeSearch(page: Page) {
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.palette')).toBeHidden()
+}
